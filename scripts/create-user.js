@@ -1,6 +1,9 @@
-require("dotenv").config();
+const path  = require("path");
+require("dotenv").config({
+    path: path.resolve(__dirname, "../.env" )
+});  
 const bcrypt = require("bcryptjs");
-const pool = require("../E:/Svinfo_projects/SVInfotech_Day_8/server/db.js");
+const pool = require("../server/db.js");
 
 async function createUser() {
     try{
@@ -11,8 +14,21 @@ async function createUser() {
         
         const allowedRoles = ['employee', 'admin', 'technician'];
 
-        if (!name || !email || !password || !role){
-            throw new Error("Missing required user details");
+        const requiredVariables = [
+            "USER_NAME",
+            "USER_EMAIL",
+            "USER_PASSWORD",
+            "USER_ROLE"
+        ];
+
+        const missingVariables = requiredVariables.filter(
+            variable => !process.env[variable]
+        );
+
+        if (missingVariables.length > 0) {
+            throw new Error(
+            `Missing environment variables: ${missingVariables.join(", ")}`
+            );
         }
 
         if (!allowedRoles.includes(role)){
